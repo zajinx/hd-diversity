@@ -352,7 +352,7 @@ tsv('standard.tsv', ['hash', 'nick', 'kind'], [[crc(n), n, k] for n, k, _ in STD
 shutil.copy(here + '/pkg/hdd.ps1', P + 'setup/')
 for x in os.listdir(here + '/pkg'):
     if x.endswith('.bat'): shutil.copy(here + '/pkg/' + x, P)
-for a, b in ((HD + 'LICENSE.txt', 'HD-Edition-LICENSE.txt'), (HD + 'CREDITS.md', 'HD-Edition-CREDITS.md'), (here + '/ec/readme.txt', 'EngClass-readme.txt'), (here + '/mcx/Readme.txt', 'MultiCruise-readme.txt')): shutil.copy(a, P + 'licenses/' + b)
+for a, b in ((ROOT + '/LICENSE', 'HD-Diversity-LICENSE.txt'), (HD + 'LICENSE.txt', 'HD-Edition-LICENSE.txt'), (HD + 'CREDITS.md', 'HD-Edition-CREDITS.md'), (here + '/ec/readme.txt', 'EngClass-readme.txt'), (here + '/mcx/Readme.txt', 'MultiCruise-readme.txt')): shutil.copy(a, P + 'licenses/' + b)
 def tab(h, rows):
     w = [max(len(str(r[i])) for r in [h] + rows) for i in range(len(h))]
     return '\n'.join('  '.join(str(c).ljust(w[i]) if i == 0 or not str(c)[:1].isdigit() and r is not h else str(c).rjust(w[i]) for i, c in enumerate(r)).rstrip() for r in [h] + rows)

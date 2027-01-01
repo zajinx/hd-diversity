@@ -1,6 +1,6 @@
 param([ValidateSet('install','uninstall')][string]$Mode='install',[string]$GameDir='',[string]$SaveDir='',[switch]$Yes)
 $ErrorActionPreference='Stop'
-$Ver='1.2'
+$Ver='1.2.1'
 $here=Split-Path -Parent $MyInvocation.MyCommand.Path
 $L1=[Text.Encoding]::GetEncoding(28591)
 function Stop-Msg($m){Write-Host "`n$m" -ForegroundColor Red; exit 1}

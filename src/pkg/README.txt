@@ -1,4 +1,4 @@
-HD-DIVERSITY 1.2
+HD-DIVERSITY 1.2.1
 An unofficial add-on mod for Freelancer: HD Edition 0.8 (single player)
 =======================================================================
 
@@ -62,6 +62,14 @@ What it does:
    backup folder
 
 
+UPDATING FROM 1.2
+-----------------
+Close the game and copy HDDiversity.dll from files\EXE in this folder into the
+EXE folder of the game, over the old one. Nothing else in the game has changed
+since 1.2, and this way you keep everything you bought. Uninstall.bat of 1.2 or
+of this version removes the mod later, as usual.
+
+
 UPDATING FROM 1.0 OR 1.1
 ------------------------
  1. Run Uninstall.bat from the folder of the old version.
@@ -99,10 +107,24 @@ MANUAL INSTALL (only if Install.bat does not work)
  2. Copy DATA and EXE from the "files" folder over the ones in the game. Your
     own options in EXE\dacom.ini and EXE\freelancer.ini will be lost.
  3. Old saves are NOT converted this way. The ship in them keeps its old
-    engine, which cannot be swapped. Buy a new ship or start a new game.
+    engine, which cannot be swapped. Buy a new ship or start a new game. Do not
+    add an engine of this mod next to the old one: the ship then has two (see
+    SHIPS WITH TWO ENGINES).
 To uninstall, put your copy of DATA and EXE back. Saves made while the mod was
 installed are not converted back and still hold the mod's items; use a save
 from before, or start a new game.
+
+
+SHIPS WITH TWO ENGINES
+----------------------
+Ships in this mod have one engine. A ship from a save that was not converted can
+end up with two: the old built-in one and one of this mod. Up to version 1.2
+such a ship flew twice as fast as it should, and switching the engines off (Z)
+made it jump to a speed of about 1000.
+
+Since 1.2.1 only one engine pushes the ship: the one of this mod. The old one
+still decides the cruise speed in some of these ships. Every ship on sale comes
+with a single engine, so a new ship does not have this problem.
 
 
 HOW IT WORKS IN GAME
@@ -252,7 +274,17 @@ California Minor):
  - updating from 1.1 the way UPDATING describes, on a copy of the game: a
    converted save loads, the equipment dealer opens and the ship launches
 
+Worked (flown in the game with version 1.2.1 by a script that pressed the keys
+and read the speed from memory, with a Defender in empty space):
+ - a ship with two engines, in both orders in the save: top speed 93 (173 with
+   1.2), and with the engines switched off it drifts at the speed it had (with
+   1.2 it went up to about 1000)
+ - a ship with one engine flies as with 1.2: top speed, brake, engines off,
+   thruster, cruise
+
 Not tested:
+ - adding an engine of this mod at the dealer to a ship that still has its old
+   one. The saves with two engines were made with a script.
  - updating from 1.0, in play. The update was run on a copy of the game and
    checked with scripts only: uninstalling 1.0 gave back the original game
    files, and after installing 1.2 all 20 saves with a ship have exactly one
@@ -278,13 +310,18 @@ Included in this mod, unmodified:
  - MultiCruise 0.2.0 by M0tah: separate cruise speed for each engine
 
 Made for this mod:
- - HDDiversity.dll: a very small plugin that does two things. It stops the game
-   from accepting an energy module in place of a powerplant when you launch.
+ - HDDiversity.dll: a very small plugin that does three things. It stops the
+   game from accepting an energy module in place of a powerplant when you
+   launch.
    And it stops EngClass from asking the game about the item in an empty slot,
    which filled the game's log (FLSpew.txt) with "ArchDB::Get(0) failed" lines
-   in version 1.1. Both are done in memory while the game runs: no file is
-   changed, and EngClass.dll itself is the original one. The source code is in
-   source\HDDiversity.c.
+   in version 1.1. And it lets only one engine push a ship that has two. All
+   are done in memory while the game runs: no file is changed, and EngClass.dll
+   itself is the original one. The source code is in source\HDDiversity.c.
+
+What was made for this mod is under the MIT License, in
+licenses\HD-Diversity-LICENSE.txt. The source of the whole mod is at
+https://github.com/zajinx/hd-diversity
 
 Built on:
  - Freelancer: HD Edition by BC46 and the HD Edition Development Team and

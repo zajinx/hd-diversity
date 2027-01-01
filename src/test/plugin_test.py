@@ -1,6 +1,6 @@
-"""Ruleaza codul compilat al lui HDDiversity.dll intr-un procesor emulat (Unicorn), fara joc si fara vreun program nativ, si verifica cele doua lucruri
-   pe care le schimba in memorie: verificarea de la lansare din Freelancer.exe si cele sapte cautari din EngClass.dll.
-   Foloseste EXE/Freelancer.exe din jocul curat (HDD_GAME), src/ec/engclass.dll si octetii expected[] din src/hdd/HDDiversity.c.
+"""Ruleaza codul compilat al lui HDDiversity.dll intr-un procesor emulat (Unicorn), fara joc si fara vreun program nativ, si verifica cele trei lucruri
+   pe care le schimba in memorie: verificarea de la lansare din Freelancer.exe, cele sapte cautari din EngClass.dll si impingerea motoarelor din Common.dll.
+   Foloseste EXE/Freelancer.exe si EXE/Common.dll din jocul curat (HDD_GAME), src/ec/engclass.dll si octetii expected[] din src/hdd/HDDiversity.c.
    Cere pachetele Python unicorn si pefile (pip install unicorn pefile). Le cauta intai in instalarea normala, apoi in folderul din HDD_PYLIB;
    daca lipsesc, scrie SKIP si iese cu codul 2. Altfel codul e 0 cand toate verificarile trec si 1 cand nu.
    python -X utf8 src/test/plugin_test.py [HDDiversity.dll de verificat]          (implicit cel din dist/HD-Diversity)"""
@@ -11,9 +11,10 @@ except ImportError as e: print(f'SKIP lipseste pachetul Python {e.name or e}: pi
 RAD = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 if not os.environ.get('HDD_GAME'): sys.exit('HDD_GAME nu e setat: trebuie sa fie copia curata a jocului. Nu ghicesc folderul.')
 if len(sys.argv) > 2: sys.exit(__doc__)
+F_CO = os.path.join(os.environ['HDD_GAME'], 'EXE', 'Common.dll')
 F_FL, F_EC, F_SURSA = os.path.join(os.environ['HDD_GAME'], 'EXE', 'Freelancer.exe'), RAD + '/src/ec/engclass.dll', RAD + '/src/hdd/HDDiversity.c'
 F_HDD = os.path.abspath(sys.argv[1] if len(sys.argv) == 2 else RAD + '/dist/HD-Diversity/files/EXE/HDDiversity.dll')
-for f in (F_FL, F_EC, F_SURSA, F_HDD):
+for f in (F_FL, F_CO, F_EC, F_SURSA, F_HDD):
     if not os.path.isfile(f): sys.exit(f'lipseste {f}')
 
 rez = []
@@ -30,6 +31,8 @@ B_HDD, STIVA, DATE, FALSE = 0x20000000, 0x100000, 0x30000000, 0x70000000  # Free
 SP = STIVA + 0x8000; STOP = FALSE + 0xff0                                 # STOP: adresa de intoarcere a fiecarei functii rulate
 LISTA, OBIECT, VTABLE = DATE, DATE + 0x1000, DATE + 0x2000; ID = 0x12345678
 MIZERIE = 0xcdcdcdcd                                                      # ce lasa functiile false in ecx si edx, pe care si cele adevarate le pot strica
+IMPINGE, SLOT_M, VT_M = 0x6296430, 0x639ce4c, 0x639ce6c                      # CEEngine::do_simulation_controller, locul lui in tabela, tabela de functii a motorului
+NAVA, MOTOARE = DATE + 0x1000, DATE + 0x2000                              # obiecte facute de test pentru F (nava si pana la 3 motoare)
 PERM = {0x01: 0, 0x02: 1, 0x04: 3, 0x08: 3, 0x10: 5, 0x20: 5, 0x40: 7, 0x80: 7}          # PAGE_* -> UC_PROT_* (1 citire, 2 scriere, 4 executie)
 
 class Imagine:          # un exe/dll asa cum il pune Windows in memorie la adresa data (implicit cea preferata)
@@ -46,12 +49,12 @@ class Imagine:          # un exe/dll asa cum il pune Windows in memorie la adres
         s.importuri = [(s.baza + i.address - o.ImageBase, x.dll.decode().lower(), i.name.decode() if i.name else f'#{i.ordinal}')
                        for x in getattr(pe, 'DIRECTORY_ENTRY_IMPORT', []) for i in x.imports]
     def __contains__(s, a): return s.baza <= a < s.baza + len(s.mem)
-FL, EC, HDD = Imagine(F_FL), Imagine(F_EC), Imagine(F_HDD, B_HDD); assert (FL.baza, EC.baza) == (0x400000, 0x10000000)
+FL, CO, EC, HDD = Imagine(F_FL), Imagine(F_CO), Imagine(F_EC), Imagine(F_HDD, B_HDD); assert (FL.baza, CO.baza, EC.baza) == (0x400000, 0x6260000, 0x10000000)
 
 class Emu:              # imaginile proaspat puse in memorie, plus stiva, datele testului si functiile false
     def __init__(s, engclass=True):
         s.uc = U.Uc(U.UC_ARCH_X86, U.UC_MODE_32); s.aloc, s.prot, s.fals = [], {}, {}; s.engclass = engclass; s.cautari, s.pb, s.nesimulat = [], '', ''; s.raspuns = s.hp = 0
-        for i in (FL, HDD) + ((EC,) if engclass else ()): s.pune(i.baza, bytes(i.mem), 0x1000000, 0x80, i.prot)
+        for i in (FL, CO, HDD) + ((EC,) if engclass else ()): s.pune(i.baza, bytes(i.mem), 0x1000000, 0x80, i.prot)
         for b, n in ((STIVA, 0x10000), (DATE, 0x3000)): s.pune(b, bytes(n), 0x20000, 0x04, [(0, n, 0x04)])
         s.pune(FALSE, b'\xcc' * 4096, 0x20000, 0x20, [(0, 4096, 0x20)])
         for slot, dll, nume in HDD.importuri: s.uc.mem_write(slot, struct.pack('<I', s.functie(nume, *(s.WINDOWS.get(nume, (0, None)) if dll == 'kernel32.dll' else (0, None)))))
@@ -85,7 +88,7 @@ class Emu:              # imaginile proaspat puse in memorie, plus stiva, datele
         if not nume: return FL.baza
         t = b''
         while not t.endswith(b'\0'): t += s.citeste(nume + len(t), 1)
-        t = t[:-1].decode('latin1'); m = {'freelancer.exe': FL.baza, 'hddiversity.dll': HDD.baza, 'engclass.dll': EC.baza if s.engclass else 0}; n = t.lower() + ('' if '.' in t else '.dll')
+        t = t[:-1].decode('latin1'); m = {'freelancer.exe': FL.baza, 'common.dll': CO.baza, 'hddiversity.dll': HDD.baza, 'engclass.dll': EC.baza if s.engclass else 0}; n = t.lower() + ('' if '.' in t else '.dll')
         if n not in m: raise Nesimulat(f'GetModuleHandleA("{t}")')
         return m[n]
     def VirtualQuery(s, a, buf, n):
@@ -118,17 +121,33 @@ class Emu:              # imaginile proaspat puse in memorie, plus stiva, datele
         if not s.pb and s.reg('eip') != pana_la: s.pb = f'nu a ajuns la {pana_la:#x} in {limita} instructiuni, e la {s.reg("eip"):#x}'
         return s.pb
     def dllmain(s):
-        s.fl, s.ec = s.poza(FL), s.engclass and s.poza(EC); s.uc.mem_write(SP - 16, struct.pack('<4I', STOP, HDD.baza, 1, 0))          # intoarcerea, instance, DLL_PROCESS_ATTACH, 0
+        s.fl, s.co, s.ec = s.poza(FL), s.poza(CO), s.engclass and s.poza(EC); s.uc.mem_write(SP - 16, struct.pack('<4I', STOP, HDD.baza, 1, 0))          # intoarcerea, instance, DLL_PROCESS_ATTACH, 0
         s.err = s.ruleaza(HDD.baza + HDD.start, STOP, 100000, esp=SP - 16); s.eax, s.esp = s.reg('eax'), s.reg('esp') - SP; return s
     def poza(s, i): return s.citeste(i.baza, len(i.mem))
     def schimbate(s, i):          # adresele octetilor schimbati de la inceputul lui DllMain
-        a, b = s.fl if i is FL else s.ec, s.poza(i); return [i.baza + n for p in range(0, len(a), 4096) if a[p:p + 4096] != b[p:p + 4096] for n in range(p, p + 4096) if a[n] != b[n]]
+        a, b = s.fl if i is FL else s.co if i is CO else s.ec, s.poza(i); return [i.baza + n for p in range(0, len(a), 4096) if a[p:p + 4096] != b[p:p + 4096] for n in range(p, p + 4096) if a[n] != b[n]]
 
     def stub(s, fila, id, raspuns=0, hp=0):          # functia de la EngClass+0x10d0
         s.raspuns, s.hp = raspuns, hp; s.uc.mem_write(LISTA, b'\x07' * 0x400); s.uc.mem_write(LISTA + 0x32c, struct.pack('<I', fila)); s.uc.mem_write(SP - 4, struct.pack('<I', STOP))
         r = dict(ebx=0x11111111, esi=LISTA, edi=0x33333333, ebp=0x55555555); e = s.ruleaza(EC.baza + 0x10d0, STOP, eax=MIZERIE, ecx=MIZERIE, edx=id, esp=SP - 4, **r)
         s.stricate = [f'{n} {s.reg(n):#x} in loc de {v:#x}' for n, v in dict(r, esp=SP).items() if s.reg(n) != v] + ([e] if e else [])
         return s.reg('eax'), s.cautari, e
+
+    def impinge(s, motoare):          # motoare: (hp_type, pornit, cruise) in ordinea din lista navei; care dintre ele ajung la functia jocului care impinge
+        # lista, parcurgerea ei si "e pornit?" sunt codul adevarat din Common.dll; numai functia care impinge e inlocuita cu "ret 8", ca sa se vada cine ajunge la ea
+        L = NAVA + 0x800; s.uc.mem_write(NAVA, bytes(0x1000)); s.uc.mem_write(MOTOARE, bytes(0x1000)); w = lambda a, *v: s.uc.mem_write(a, struct.pack(f'<{len(v)}I', *v))
+        w(NAVA + 0x4c, 0x503); w(NAVA + 0xe4 + 8, L, len(motoare)); E = [MOTOARE + 0x200 * i for i in range(len(motoare))]; N = [L + 16 * (i + 1) for i in range(len(E))]
+        for n, urm in zip([L] + N, N + [L]): w(n, urm)
+        for e, n, (tip, pornit, cruise) in zip(E, N, motoare):
+            w(n + 8, e); w(e, VT_M, NAVA, 0, e + 0x100); w(e + 0x14, 0x20000); s.uc.mem_write(e + 0x10, bytes([pornit])); s.uc.mem_write(e + 0x54, bytes([cruise])); w(e + 0x20, SLOT_M - 0x10)
+            w(e + 0x38, e + 0x180, e + 0x180 + 60); s.uc.mem_write(e + 0x100 + 0x6f, bytes([tip]))
+        s.uc.mem_write(IMPINGE, b'\xc2\x08\x00'); R, V = [], []; h = s.uc.hook_add(U.UC_HOOK_CODE, lambda uc, a, n, _: V.append((s.reg('ecx') - 0x20, s.dw(s.reg('esp') + 4), s.dw(s.reg('esp') + 8))), begin=IMPINGE, end=IMPINGE)
+        r = dict(ebx=0x11111111, esi=0x22222222, edi=0x33333333, ebp=0x55555555); s.stricate = []
+        for i, e in enumerate(E):
+            V.clear(); w(SP - 12, STOP, 0xaaaa, 0xbbbb); p = s.ruleaza(s.dw(SLOT_M), STOP, ecx=e + 0x20, edx=MIZERIE, eax=MIZERIE, esp=SP - 12, **r)
+            s.stricate += [f'motorul {i}: {n} {s.reg(n):#x}' for n, v in dict(r, esp=SP).items() if s.reg(n) != v] + ([p] if p else []) + ([f'motorul {i}: apel gresit {V}'] if V and V != [(e, 0xaaaa, 0xbbbb)] else [])
+            if V: R.append(i)
+        s.uc.hook_del(h); return R
 
 # ---------------------------------------------------------------- verificari folosite in mai multe scenarii
 def verif_stub(nume, m, args, eax, cautari): r = m.stub(*args); ok(nume, r == (eax, cautari, ''), f'eax {r[0]:#x}, cautari {hx(r[1])}' + (f', {r[2]}' if r[2] else ''))
@@ -142,6 +161,9 @@ def lansare(m):              # B8
     b = m.citeste(SALT, 5); tinta = DUPA + u32(b, 1) & 0xffffffff; alt = [a for a in m.schimbate(FL) if not SALT <= a < DUPA]; slot = m.dw(SLOT)
     return (not m.err and b[0] == 0xe9 and tinta in HDD and not alt and slot == m.lookup,
             f'{SALT:#x}: {b.hex(" ")}' + (f' -> {tinta:#x}' if b[0] == 0xe9 else '') + f', alti octeti schimbati {hx(alt[:8])}, [{SLOT:#x}] = {slot:#x} (pus de test: {m.lookup:#x})' + eroare(m))
+def motor(m):                # F1
+    t = m.dw(SLOT_M); alt = [a for a in m.schimbate(CO) if not SLOT_M <= a < SLOT_M + 4]
+    return not m.err and t in HDD and not alt, f'[{SLOT_M:#x}] = {t:#x}, alti octeti schimbati {hx(alt[:8])}' + eroare(m)
 def neatins(m, i): x = m.schimbate(i); return not m.err and not x, f'octeti schimbati {hx(x[:8])}' + eroare(m)
 
 print('Plugin verificat:', F_HDD, 'SHA-256', hashlib.sha256(open(F_HDD, 'rb').read()).hexdigest()); print(f'Adrese: HDDiversity.dll {HDD.baza:#x}, EngClass.dll {EC.baza:#x}, Freelancer.exe {FL.baza:#x}')
@@ -174,11 +196,24 @@ for a in LOCURI:
     for id in (0, ID): m.uc.mem_write(SP, struct.pack('<I', id)); e = m.ruleaza(EC.baza + a, EC.baza + a + 7, eax=MIZERIE, ecx=MIZERIE, edx=MIZERIE, esp=SP); r.append((m.cautari, m.reg('eax'), m.reg('esp') - SP, e))
     ok(f'B10 apelul de la {a:#x}: id 0 fara cautare si eax 0; id {ID:#x} cu cautare', r == [([], 0, 0, ''), ([ID], OBIECT, 0, '')], '; '.join(f'cautari {hx(c)}, eax {x:#x}, esp {d:+d}' + (f', {e}' if e else '') for c, x, d, e in r))
 
+# ---------------------------------------------------------------- F: o nava cu doua motoare. Jocul numara rezistenta si opreste (tasta Z) numai primul motor din lista
+ok('F1  impingerea motoarelor trece prin HDDiversity.dll, restul lui Common.dll e neatins', *motor(m)); ok('F2  paginile din Common.dll au protectia de dinainte', m.prot[SLOT_M & ~4095] == Emu().prot[SLOT_M & ~4095], f'{m.prot[SLOT_M & ~4095]:#x}')
+V, N = 0, 0x6b; strica = []          # V: motor al jocului, fara hp_type; N: motor al modului (hp_elite_engine_special_1)
+for nume, mot, asteptat in (('un motor al modului, pornit', [(N, 1, 0)], [0]), ('un motor al modului, oprit: decide jocul', [(N, 0, 0)], [0]), ('un motor al modului, cruise', [(N, 1, 1)], [0]), ('un motor al jocului (nava NPC)', [(V, 1, 0)], [0]),
+                            ('vechi + nou, pornite: numai cel nou', [(V, 1, 0), (N, 1, 0)], [1]), ('vechi + nou, Z: niciunul', [(V, 0, 0), (N, 1, 0)], []), ('vechi + nou, cruise: cel pe care il foloseste jocul', [(V, 1, 1), (N, 1, 0)], [0]),
+                            ('nou + vechi, pornite: numai cel nou', [(N, 1, 0), (V, 1, 0)], [0]), ('nou + vechi, Z: niciunul', [(N, 0, 0), (V, 1, 0)], []), ('nou + vechi, cruise', [(N, 1, 1), (V, 1, 0)], [0]),
+                            ('doua ale jocului: primul', [(V, 1, 0), (V, 1, 0)], [0]), ('doua ale jocului, Z: niciunul', [(V, 0, 0), (V, 1, 0)], []), ('hp_type de powerplant (0x60) nu e motor al modului', [(V, 1, 0), (0x60, 1, 0)], [0]),
+                            ('hp_type 0x61 si 0x7e sunt', [(V, 1, 0), (0x61, 1, 0)], [1]), ('hp_type 0x7e', [(V, 1, 0), (0x7e, 1, 0)], [1]), ('hp_type 0x7f nu e', [(V, 1, 0), (0x7f, 1, 0)], [0]), ('trei motoare: unul singur', [(V, 1, 0), (V, 1, 0), (N, 1, 0)], [2]), ('trei motoare, Z', [(V, 0, 0), (N, 1, 0), (N, 1, 0)], [])):
+    r = m.impinge(mot); ok(f'F3  {nume}', r == asteptat and not m.stricate, f'imping {r}, asteptat {asteptat}'); strica += m.stricate
+ok('F4  dupa fiecare: esp (ret 8), ebx, esi, edi, ebp ca inainte, argumentele ajung neschimbate', not strica, '; '.join(strica[:4]) or 'neschimbate')
+
 # ---------------------------------------------------------------- C, D, E: ceva nu e cum trebuie
 m = Emu(); m.uc.mem_write(EC.baza + 0x119d + 6, b'\x01'); m.dllmain()          # ultimul octet al apelului: se vede numai daca se compara tot
 ok('C1  un apel din EngClass difera: EngClass ramane neatins', *neatins(m, EC)); ok('C2  un apel din EngClass difera: saltul de la lansare e pus', *lansare(m))
 m = Emu(); m.uc.mem_write(VERIF, bytes([m.citeste(VERIF, 1)[0] ^ 0xff])); m.dllmain()          # primul octet, in afara celor 5 care s-ar scrie
 ok('D1  un octet de la lansare difera: Freelancer.exe ramane neatins', *neatins(m, FL))
 (c, v), r = redirectare(m), m.stub(3, 0); ok('D2  un octet de la lansare difera: cele 7 apeluri sunt redirectate, id 0 nu e cautat', c and r == (3, [], ''), f'{v}; stub: eax {r[0]:#x}, cautari {hx(r[1])}' + (f', {r[2]}' if r[2] else ''))
+for a, nume in ((IMPINGE, 'functia care impinge'), (0x629b440, 'parcurgerea listei'), (0x62b374b, 'locul listei in nava'), (SLOT_M, 'tabela')):
+    m = Emu(); m.uc.mem_write(a, bytes([m.citeste(a, 1)[0] ^ 0xff])); m.dllmain(); ok(f'D3  {nume} difera in Common.dll: Common.dll ramane neatins', *neatins(m, CO)); ok(f'D4  {nume} difera: saltul de la lansare e pus', *lansare(m))
 m = Emu(engclass=False).dllmain(); c, v = lansare(m); ok('E1  fara EngClass.dll: DllMain intoarce 1, saltul de la lansare e pus', c and m.eax == 1, f'eax {m.eax:#x}, {v}')
 gata()

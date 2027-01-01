@@ -79,7 +79,7 @@ art = [l.split('\t') for l in open(P + 'setup/articole.tsv', newline='').read().
 egal('setup/articole.tsv: articolele noi, fara cele standard', sorted((str(crc(n)), n) for n in PRET if n.startswith('hdd_')), sorted(tuple(a) for a in art if a[1].lower() in PRET))
 for a, b in (('EngClass.dll', 'src/ec/engclass.dll'), ('MultiCruise.dll', 'src/mcx/MultiCruise.dll'), ('HDDiversity.dll', 'src/prebuilt/HDDiversity.dll')): egal(f'{a} neschimbat', sha(b), sha(P + 'files/EXE/' + a))
 r = open(P + 'README.txt', 'rb').read(); ok('README: numai ASCII', r.isascii()); r = r.decode('ascii')
-egal('README: versiunea', 'HD-DIVERSITY 1.2', r.splitlines()[0]); egal('README: articolele noi', [], [NUME[n] for n in PRET if NUME[n] not in r]); ok('README: niciun loc necompletat', '{' not in r)
+egal('README: versiunea', 'HD-DIVERSITY 1.2.1', r.splitlines()[0]); egal('README: articolele noi', [], [NUME[n] for n in PRET if NUME[n] not in r]); ok('README: niciun loc necompletat', '{' not in r)
 ps = open('src/pkg/hdd.ps1', 'rb').read(); egal('hdd.ps1: $Ver e versiunea din README', [r.splitlines()[0].split()[1]], re.findall(r"(?m)^\$Ver='([^']*)'", ps.decode('ascii')))
 ok('setup/hdd.ps1 e identic cu src/pkg/hdd.ps1', open(P + 'setup/hdd.ps1', 'rb').read() == ps)
 

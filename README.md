@@ -13,12 +13,14 @@ This repository holds the source: the script that generates the mod, the install
 
 ## Download and install
 
-Get `HD-Diversity-1.2.zip` from the [releases](https://github.com/zajinx/hd-diversity/releases) or from [ModDB](https://www.moddb.com/mods/hd-diversity). It is the same file.
+Get `HD-Diversity-1.2.1.zip` from the [releases](https://github.com/zajinx/hd-diversity/releases) or from [ModDB](https://www.moddb.com/mods/hd-diversity). It is the same file.
 
 1. Close the game.
 2. Extract the whole ZIP to any folder. Do not run it from inside the ZIP.
 3. Double-click `Install.bat`.
 4. Check the game and save folders it shows, then type `y` to confirm.
+
+If you have 1.2 installed, only one file changed: copy `files\EXE\HDDiversity.dll` from the ZIP into the `EXE` folder of the game. You keep everything you bought.
 
 If you have 1.0 or 1.1 installed, run the `Uninstall.bat` of that version first. Items bought from the mod disappear from your saves when you uninstall.
 
@@ -32,7 +34,7 @@ This mod was made with AI (Anthropic's Claude). The scripts, the installer, the 
 
 The comments in the scripts and the messages they print are in Romanian.
 
-You need Python (1.2 was built with 3.14) and a clean copy of Freelancer: HD Edition 0.8, without this mod. The game files are read from that copy and are not in this repository.
+You need Python (1.2.1 was built with 3.14) and a clean copy of Freelancer: HD Edition 0.8, without this mod. The game files are read from that copy and are not in this repository.
 
 ```powershell
 $env:HDD_GAME = "D:\path\to\clean\Freelancer HD Edition"
