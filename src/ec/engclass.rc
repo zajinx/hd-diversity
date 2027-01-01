@@ -1,0 +1,107 @@
+/*
+  engclass.rc - String and version resources for ENGCLASS.DLL.
+
+  Jason Hood, 13 October, 2009.
+*/
+
+#include <windows.h>
+
+STRINGTABLE
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+{
+   0,	"This is a fighter powerplant hard point."
+   1,	"This is a heavy fighter powerplant hard point."
+   2,	"This is a freighter powerplant hard point."
+   3,	"This is a fighter engine hard point."
+   4,	"This is a heavy fighter engine hard point."
+   5,	"This is a freighter engine hard point."
+   6,	"Fighter Power-Class 1"
+   7,	"Fighter Power-Class 2"
+   8,	"Fighter Power-Class 3"
+   9,	"Fighter Power-Class 4"
+  10,	"Fighter Power-Class 5"
+  11,	"Fighter Power-Class 6"
+  12,	"Fighter Power-Class 7"
+  13,	"Fighter Power-Class 8"
+  14,	"Fighter Power-Class 9"
+  15,	"Fighter Power-Class 10"
+  16,	"Elite Power-Class 1"
+  17,	"Elite Power-Class 2"
+  18,	"Elite Power-Class 3"
+  19,	"Elite Power-Class 4"
+  20,	"Elite Power-Class 5"
+  21,	"Elite Power-Class 6"
+  22,	"Elite Power-Class 7"
+  23,	"Elite Power-Class 8"
+  24,	"Elite Power-Class 9"
+  25,	"Elite Power-Class 10"
+  26,	"Freighter Power-Class 1"
+  27,	"Freighter Power-Class 2"
+  28,	"Freighter Power-Class 3"
+  29,	"Freighter Power-Class 4"
+  30,	"Freighter Power-Class 5"
+  31,	"Freighter Power-Class 6"
+  32,	"Freighter Power-Class 7"
+  33,	"Freighter Power-Class 8"
+  34,	"Freighter Power-Class 9"
+  35,	"Freighter Power-Class 10"
+  36,	"Fighter Engine-Class 1"
+  37,	"Fighter Engine-Class 2"
+  38,	"Fighter Engine-Class 3"
+  39,	"Fighter Engine-Class 4"
+  40,	"Fighter Engine-Class 5"
+  41,	"Fighter Engine-Class 6"
+  42,	"Fighter Engine-Class 7"
+  43,	"Fighter Engine-Class 8"
+  44,	"Fighter Engine-Class 9"
+  45,	"Fighter Engine-Class 10"
+  46,	"Elite Engine-Class 1"
+  47,	"Elite Engine-Class 2"
+  48,	"Elite Engine-Class 3"
+  49,	"Elite Engine-Class 4"
+  50,	"Elite Engine-Class 5"
+  51,	"Elite Engine-Class 6"
+  52,	"Elite Engine-Class 7"
+  53,	"Elite Engine-Class 8"
+  54,	"Elite Engine-Class 9"
+  55,	"Elite Engine-Class 10"
+  56,	"Freighter Engine-Class 1"
+  57,	"Freighter Engine-Class 2"
+  58,	"Freighter Engine-Class 3"
+  59,	"Freighter Engine-Class 4"
+  60,	"Freighter Engine-Class 5"
+  61,	"Freighter Engine-Class 6"
+  62,	"Freighter Engine-Class 7"
+  63,	"Freighter Engine-Class 8"
+  64,	"Freighter Engine-Class 9"
+  65,	"Freighter Engine-Class 10"
+}
+
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION	2,0,0,2
+PRODUCTVERSION	2,0,0,2
+FILEOS		VOS__WINDOWS32
+FILETYPE	VFT_DLL
+{
+  BLOCK "StringFileInfo"
+  {
+    BLOCK "040904B0"
+    {
+      VALUE "Comments",         "http://freelancer.adoxa.cjb.net/"
+      VALUE "CompanyName",      "Jason Hood"
+      VALUE "FileDescription",  "Typed Engines & Powerplants"
+      VALUE "FileVersion",      "2.02"
+      VALUE "InternalName",     "EngClass"
+      VALUE "LegalCopyright",   "Copyright 2011 Jason Hood"
+      VALUE "OriginalFilename", "engclass.dll"
+      VALUE "ProductName",      "Freelancer"
+      VALUE "ProductVersion",   "1, 0, 0, 0"
+    }
+  }
+
+  BLOCK "VarFileInfo"
+  {
+    VALUE "Translation", 0x0409, 0x04B0
+  }
+}

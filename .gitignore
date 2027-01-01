@@ -1,0 +1,24 @@
+# Only what is listed here is published. Build output, game files, saves and
+# notes stay out.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/src/
+
+/src/*
+!/src/*.py
+!/src/ec/
+!/src/hdd/
+!/src/mcx/
+!/src/pkg/
+!/src/prebuilt/
+!/src/test/
+
+# Romanian readme of version 1.0, out of date and not used by the build
+/src/pkg/CITESTE-MA.txt
+/src/pkg/teste.txt
+
+__pycache__/
+*.pyc
+*.fl
