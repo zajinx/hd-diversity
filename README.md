@@ -59,6 +59,13 @@ Tests that need no running game (they use `HDD_GAME` too):
 - `src/test/roundtrip.py <folder with saves>`: install and uninstall on a temporary copy of the game and of the saves
 - `src/test/plugin_test.py`: runs the plugin's code in an emulator; needs `pip install unicorn pefile`
 
+## License
+
+The code made for this mod is under the [MIT License](LICENSE). That covers everything in this repository except:
+
+- `src/ec/` (EngClass, by Jason Hood) and `src/mcx/` (MultiCruise, by M0tah), which stay under their authors' own terms
+- the modified HD Edition files that the build produces and the ZIP contains, which stay under the HD Edition license (`licenses/HD-Edition-LICENSE.txt` in the ZIP)
+
 ## Credits
 
 Included, unmodified:
